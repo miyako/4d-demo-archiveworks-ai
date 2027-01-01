@@ -51,6 +51,22 @@ Case of
 	: ($cmd="Weather")
 		Form.feedback:=cs.Climate.new().forecast()
 		return
+	: ($cmd="Correct")
+		$id:=Num(Request("Original report issue number"))
+		If (OK=0)
+			return
+		End if
+		$answer:=Request("Correction to append to issue "+String($id))
+		If (OK=0)
+			return
+		End if
+		$issue:=$reg.correct($id; Form.actor; $answer)
+		If ($issue=Null)
+			Form.feedback:="Check issue number, correction and responsible person."
+		Else
+			Form.feedback:=$reg.pdf($issue; Folder(fk documents folder))
+		End if
+		return
 	: ($cmd="Reprint")
 		$issue:=ds.Issue.get(Num(Request("Issue number")))
 		If ($issue#Null)
@@ -72,6 +88,17 @@ Case of
 		return
 End case
 $p:=Defaults($cmd)
+If ($cmd="Request")
+	If (Form.work.place.zone="Offsite")
+		$p.direction:="Incoming"
+		$p.partner:=Form.work.place.room
+	End if
+End if
+If ($cmd="Dispatch")
+	If (Form.work.place.zone="Offsite")
+		$p.placeID:=2
+	End if
+End if
 For each ($key; $p)
 	$answer:=Request($cmd+"    /    "+$key; String($p[$key]))
 	If (OK=0)

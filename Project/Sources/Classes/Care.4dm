@@ -5,6 +5,13 @@ Function run($cmd : Text; $id : Integer; $actor : Text; $p : Object) -> $error :
 	If (Trim($actor)="")
 		return "Name the responsible person."
 	End if
+	If (["Authorise"; "Release"].includes($cmd))
+		var $officer : cs.OfficerEntity
+		$officer:=ds.Officer.query("displayName = :1 and canRelease = true"; $actor).first()
+		If (($officer=Null) || ($officer.displayName#$actor) || (Position("@"; $actor)>0))
+			return "Only a designated conservation officer may sign this step."
+		End if
+	End if
 	$stamp:=Substring(String(Current date; ISO date); 1; 10)+" "+String(Current time)
 	ds.startTransaction()
 	Try
@@ -53,6 +60,7 @@ Function register($p : Object) -> $error : Text
 	End if
 	$w:=ds.Work.new()
 	$w.fromObject($p)
+	$w.registeredAt:=(Current date-!2000-01-01!)*86400+Num(Current time)
 	$w.held:=False
 	$error:=This.put($w)
 
@@ -80,11 +88,15 @@ Function move($w : cs.WorkEntity; $to : Integer; $actor : Text; $stamp : Text; $
 	End if
 	$m:=ds.Relocation.new()
 	$m.fromObject({workID: $w.ID; originID: $w.placeID; destinationID: $to; actor: $actor; stamp: $stamp})
+	$m.movedAt:=This.seconds($stamp)
 	$error:=This.put($m)
 	If ($error="")
 		$w.placeID:=$to
 		$error:=This.put($w)
 	End if
+
+Function seconds($stamp : Text) -> $value : Real
+	$value:=(Date(Substring($stamp; 1; 10))-!2000-01-01!)*86400+Num(Time(Substring($stamp; 12)))
 
 Function measure($place : Integer; $p : Object; $actor : Text; $stamp : Text) -> $error : Text
 	var $r : cs.ReadingEntity
@@ -93,12 +105,25 @@ Function measure($place : Integer; $p : Object; $actor : Text; $stamp : Text) ->
 	If (($p.degrees< -60) | ($p.degrees>80) | ($p.humidity<0) | ($p.humidity>100))
 		return "Reading outside instrument range."
 	End if
+	var $duration; $delay : Real
+	$duration:=$p.durationSeconds || 0
+	$delay:=$p.endedSecondsAgo || 0
+	If (($duration<0) | ($delay<0) | ($duration#Int($duration)) | ($delay#Int($delay)) | (($duration=0) & ($delay>0)))
+		return "Use whole nonnegative seconds. Historical readings require a duration."
+	End if
 	$r:=ds.Reading.new()
 	$r.fromObject({placeID: $place; actor: $actor; stamp: $stamp; degrees: $p.degrees; humidity: $p.humidity})
+	$r.windowEnd:=This.seconds($stamp)-$delay
+	$r.windowStart:=$r.windowEnd-$duration
 	$error:=This.put($r)
 	If ($error="")
-		For each ($w; ds.Work.query("placeID = :1"; $place))
-			If ($w.outside($p.degrees; $p.humidity))
+		var $candidates : cs.WorkSelection
+		$candidates:=ds.Work.query("placeID = :1"; $place)
+		If ($duration>0)
+			$candidates:=$candidates.or(ds.Relocation.query("originID = :1 and movedAt > :2"; $place; $r.windowStart).work)
+		End if
+		For each ($w; $candidates)
+			If ($w.outside($p.degrees; $p.humidity) & (($duration=0) || $w.occupied($place; $r.windowStart; $r.windowEnd)))
 				$x:=ds.Exposure.new()
 				$x.fromObject({readingID: $r.ID; workID: $w.ID; limits: String($w.lowC)+"–"+String($w.highC)+" C / "+String($w.lowRH)+"–"+String($w.highRH)+" %"})
 				$error:=This.put($x)
@@ -174,7 +199,7 @@ Function conserve($cmd : Text; $w : cs.WorkEntity; $p : Object; $actor : Text; $
 				return $error
 			End if
 			$p.notes:="Release on assessment "+String($a.ID)
-		: (($cmd="Amend") & (Trim(String($p.notes))#""))
+		: (($cmd="Amend") & (Trim($p.notes || "")#""))
 			// Append only; never replace the original.
 		Else
 			return "Invalid treatment sequence."
@@ -202,6 +227,12 @@ Function lending($cmd : Text; $w : cs.WorkEntity; $p : Object; $actor : Text; $s
 		: (($cmd="Request") & (($stage="") | ($stage="Returned")))
 			If ((Trim($p.partner)="") | (Not(["Incoming"; "Outgoing"].includes($p.direction))))
 				return "Partner and direction required."
+			End if
+			If (($w.place.zone="Offsite")#($p.direction="Incoming"))
+				return "Incoming loans start at the partner; outgoing loans start here."
+			End if
+			If (($p.direction="Incoming") & ($p.partner#$w.place.room))
+				return "Partner must match the current off-site custodian."
 			End if
 			$l:=ds.Loan.new()
 			$l.facility:=""
@@ -237,6 +268,9 @@ Function lending($cmd : Text; $w : cs.WorkEntity; $p : Object; $actor : Text; $s
 				End if
 				If ((ds.Place.get($p.placeID).zone="Offsite")#($l.direction="Outgoing"))
 					return "Destination incompatible with direction."
+				End if
+				If (($l.direction="Outgoing") & (ds.Place.get($p.placeID).room#$l.partner))
+					return "Choose the named loan partner."
 				End if
 				$error:=This.move($w; $p.placeID; $actor; $stamp; True)
 				$l.stage:="Dispatched"

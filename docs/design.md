@@ -11,20 +11,26 @@ objects even if the shelf is empty today.
 One Place (room / cabinet / shelf / mount or named off-site custodian) houses
 many Works. One required place key, never a parallel off-site flag. Each Work
 has many Moves (from/to Place, operator, instant); custody changes and history
-commit together. Reading is a point observation at a Place; Exposure joins it
-to each occupant outside its humidity or temperature band at capture. Preserve
-the offending limits rather than recomputing against tomorrow's catalogue.
+commit together. Reading describes a point or a completed interval at a Place.
+Exposure joins it to every affected Work and freezes the offending limits.
+For an interval, combine current occupants with all works that left after
+its start. Rewind each candidate's movement history from the current Place,
+descending by movement second then ID. Intersect stays with the half-open
+reading interval, stopping at the first positive overlap. A stay ending at
+the start or beginning at the end contributes nothing. Repeated visits produce
+one exposure. Registration bounds the earliest valid stay.
 
 A Work has many immutable Assessments, treatment events and loan events.
 Order by append sequence, not ambiguous same-second timestamps. Proposal,
 approval, intervention and amendment are distinct facts. A serious assessment
 places a hold; work alone cannot release it. Require a subsequent clear
-assessment and named authorisation before display or lending. One active
+assessment and named Officer authorisation before display or lending. One active
 loan per object: request, evidence, approval, dispatch, receipt and checked
 return. Recheck safety at dispatch. Amounts are positive museum-currency
 values, not ledger postings. Each Issue belongs to one Work; freeze its
 printable lines at issuance so future edits cannot rewrite a condition
-report, history or packing list. Corrections create a new version.
+report, history or packing list. A correction copies the original frozen
+lines, adds the signed amendment and links the new Issue to its predecessor.
 
 ## Two directions
 

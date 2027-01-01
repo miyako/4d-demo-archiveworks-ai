@@ -42,6 +42,9 @@ Function lines($w : cs.WorkEntity; $kind : Text) -> $rows : Collection
 		End for each
 		For each ($e; ds.Exposure.query("workID = :1"; $w.ID))
 			$rows.push("ALERT   "+$e.reading.place.room+"   "+$e.reading.stamp)
+			If ($e.reading.windowEnd>$e.reading.windowStart)
+				$rows.push("Duration "+String($e.reading.windowEnd-$e.reading.windowStart)+" s, ended "+String(cs.Care.new().seconds($e.reading.stamp)-$e.reading.windowEnd)+" s before entry")
+			End if
 			$rows.push(String($e.reading.degrees)+" °C   "+String($e.reading.humidity)+"%   /   target "+$e.limits)
 		End for each
 		For each ($e; ds.LoanEvent.query("loan.workID = :1"; $w.ID))
@@ -65,6 +68,28 @@ Function issue($w : cs.WorkEntity; $kind : Text; $actor : Text) -> $doc : cs.Iss
 	For each ($row; This.lines($w; $kind))
 		$rows.push($row)
 	End for each
+	$doc.snapshot:=JSON Stringify($rows)
+	If (Not($doc.save().success))
+		return Null
+	End if
+
+Function correct($id : Integer; $actor : Text; $note : Text) -> $doc : cs.IssueEntity
+	var $original : cs.IssueEntity
+	var $rows : Collection
+	$original:=ds.Issue.get($id)
+	If (($original=Null) | (Trim($actor)="") | (Trim($note)=""))
+		return Null
+	End if
+	$doc:=ds.Issue.new()
+	$doc.workID:=$original.workID
+	$doc.category:=$original.category
+	$doc.amendsID:=$id
+	$doc.edition:=1+ds.Issue.query("workID = :1 and category = :2"; $doc.workID; $doc.category).length
+	$doc.actor:=$actor
+	$doc.stamp:=Substring(String(Current date; ISO date); 1; 10)+" "+String(Current time)
+	$rows:=JSON Parse($original.snapshot)
+	$rows.push("AMENDMENT TO AW "+String($id)+"   /   "+$actor+"   /   "+$doc.stamp)
+	$rows.push(Trim($note))
 	$doc.snapshot:=JSON Stringify($rows)
 	If (Not($doc.save().success))
 		return Null

@@ -6,7 +6,7 @@ const steps = [
   ['Secure the rim', 'A conservator proposes a $460 treatment. After authorisation, the practitioner records materials, climate and the work performed.'],
   ['Inspect again', 'A second assessment confirms the glaze is secure. Only then can the conservator release the hold and the coordinator approve travel.']
 ];
-const documents = [['Condition-1','Loan condition'],['History-2','Object history'],['Packing-3','Packing checklist']];
+const documents = [['Condition-1','Loan condition'],['History-2','Object history'],['Packing-3','Packing checklist'],['Condition-4','Amended condition']];
 ---
 <!doctype html>
 <html lang="en">
@@ -44,7 +44,7 @@ const documents = [['Condition-1','Loan condition'],['History-2','Object history
     <section id="desk">
       <small>02 &nbsp; / &nbsp; Inside 4D</small>
       <h2>One desk, 120 objects.</h2>
-      <p>Search by artist, accession, room or material. Open the exposure list to see which objects were present when a reading crossed their individual limits.</p>
+      <p>Search by artist, accession, room or material. The exposure list includes objects moved away before an excursion ended, using each work’s own limits.</p>
       <div class="switch"><button aria-pressed="true" data-image="desk">Collection</button><button aria-pressed="false" data-image="dark">Exposure</button></div>
       {['desk','dark'].map((id,i)=><figure id={id+'-shot'} hidden={i===1}>
         <a href={base+id+'.png'}><img width="1140" height="734" src={base+id+'.png'} alt={i?'Dark 4D workspace filtered to 15 exposed objects':'Native 4D desk showing the hold on MM-1001'}/></a>
@@ -54,7 +54,7 @@ const documents = [['Condition-1','Loan condition'],['History-2','Object history
     <section id="records">
       <small>03 &nbsp; / &nbsp; From the registry</small>
       <h2>Take the evidence with you.</h2>
-      <p>These three PDFs came from the same loan. Each preserves the record at issue, even after a treatment note changes.</p>
+      <p>Compare the original condition report with its amendment. The correction cites the earlier issue and leaves its contents intact.</p>
       {documents.map(([file,title],i)=><a class="record" href={base+file+'.pdf'}><b>AW 0{i+1}</b>{title}<span>PDF ↗</span></a>)}
       <div class="printOnly"><h3>Open ArchiveWorks</h3><p>Open the ArchiveWorks project with 4D 21.3 LTS, start the application and choose Guide. Try approving MM-1001 before treatment, then follow the sequence on the desk.</p><a href={repo}>{repo}</a></div>
     </section>

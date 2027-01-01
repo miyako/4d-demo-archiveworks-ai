@@ -20,5 +20,5 @@ Case of
 	: ($cmd="Move")
 		$p:={placeID: 2}
 	: ($cmd="Reading")
-		$p:={degrees: 20; humidity: 52}
+		$p:={degrees: 20; humidity: 52; durationSeconds: 0; endedSecondsAgo: 0}
 End case

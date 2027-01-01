@@ -3,9 +3,19 @@ var $k; $index : Integer
 var $rooms; $titles; $media; $makers; $zones; $commands : Collection
 var $p : Object
 var $place : cs.PlaceEntity
+var $officer : cs.OfficerEntity
 var $w : cs.WorkEntity
 var $care : cs.Care
 var $cmd : Text
+If (ds.Officer.all().length=0)
+	$officer:=ds.Officer.new()
+	$officer.displayName:="A. Mori"
+	$officer.canRelease:=True
+	$error:=cs.Care.new().put($officer)
+	If ($error#"")
+		return $error
+	End if
+End if
 If (ds.Place.all().length>0)
 	return ""
 End if

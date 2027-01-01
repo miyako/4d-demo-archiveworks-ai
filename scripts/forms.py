@@ -48,10 +48,11 @@ for row,items in enumerate([["Assess","Propose","Authorise","Treat","Release","A
     for col,k in enumerate(items):
         button(k,k,476+col*107,296+35*row,106)
 value("journal",482,412,630,212,14,multiline="yes",verticalScrollbar="automatic")
-button("Reprint","Reprint by ID",476,640,140)
-value("actor",628,640,196,29,14,True,placeholder="Responsible person")
-button("Recall","Recall view",834,640,130)
-button("Accent","Accent",972,640,140)
+button("Reprint","Reprint",476,640,100)
+button("Correct","Correct issue",580,640,135)
+value("actor",725,640,155,29,14,True,placeholder="Responsible person")
+button("Recall","Recall view",888,640,116)
+button("Accent","Accent",1008,640,104)
 value("feedback",24,686,1090,34,14)
 save("Desk",1140,734,"DeskEvent")
 

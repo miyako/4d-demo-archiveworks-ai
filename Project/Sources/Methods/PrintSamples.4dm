@@ -2,7 +2,7 @@ var $doc : cs.IssueEntity
 var $out : Collection
 $out:=[]
 Try
-	For each ($doc; ds.Issue.query("ID <= 3"))
+	For each ($doc; ds.Issue.query("ID <= 4"))
 		$out.push(cs.Registry.new().pdf($doc; Folder("/PACKAGE/site/public")))
 	End for each
 Catch

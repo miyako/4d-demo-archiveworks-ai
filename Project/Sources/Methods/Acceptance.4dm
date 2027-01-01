@@ -13,6 +13,8 @@ Try
 	$tests.seed:=($err="") & (ds.Work.all().length=120) & (ds.Loan.all().length=18)
 	$w:=ds.Work.browse("MM-1001"; "Holds").first()
 	$tests.relatedSearch:=(ds.Work.browse("North vault"; "Exposure").length=15)
+	TestWindow($tests)
+	TestIncoming($tests)
 	$p:=Defaults("Register")
 	$p.accession:="mm-1001"
 	$p.title:="Duplicate"
@@ -42,12 +44,19 @@ Try
 		$tests[$cmd]:=($c.run("Evidence"; 2; "A"; $p)#"")
 	End for each
 	For each ($cmd; ["Propose"; "Authorise"; "Treat"])
-		$err:=$c.run($cmd; $w.ID; "A"; Defaults($cmd))
+		If ($cmd="Authorise")
+			$tests.officerOnly:=($c.run("Authorise"; $w.ID; "Registrar"; {})#"")
+		End if
+		$err:=$c.run($cmd; $w.ID; "A. Mori"; Defaults($cmd))
 		$tests[$cmd]:=($err="")
 	End for each
-	$tests.needsAssessment:=($c.run("Release"; $w.ID; "A"; {})="New clear assessment required.")
+	$tests.needsAssessment:=($c.run("Release"; $w.ID; "A. Mori"; {})="New clear assessment required.")
+	$tests.stillHeld:=($c.run("Approve"; $w.ID; "A"; {})#"")
 	For each ($cmd; ["Assess"; "Release"; "Approve"])
-		$err:=$c.run($cmd; $w.ID; "A"; Defaults($cmd))
+		If ($cmd="Release")
+			$tests.rejectUnauthorised:=($c.run("Release"; $w.ID; "Registrar"; {})#"") & ds.Work.get($w.ID).held
+		End if
+		$err:=$c.run($cmd; $w.ID; "A. Mori"; Defaults($cmd))
 		$tests[$cmd]:=($err="")
 	End for each
 	$tests.once:=($c.run("Approve"; $w.ID; "A"; {})#"")
@@ -59,8 +68,10 @@ Try
 	$snap:=ds.Issue.get(1).snapshot
 	$tests.total:=(Position("USD 460"; $snap)>0)
 	$tests.amend:=($c.run("Amend"; $w.ID; "A"; {notes: "Updated treatment reference"})="") & (ds.Intervention.query("stage = 'Treat'").first().supplies="B-72 3%")
-	$d:=$r.issue($w; "Condition"; "A. Mori")
-	$tests.fixed:=(ds.Issue.get(1).snapshot=$snap) & ($d.edition=2) & ($d.snapshot#$snap)
+	$tests.rejectBlankCorrection:=($r.correct(1; "A. Mori"; " ")=Null)
+	$d:=$r.correct(1; "A. Mori"; "Revised treatment reference: MM-C-12")
+	$tests.fixed:=(ds.Issue.get(1).snapshot=$snap) & ($d.edition=2) & ($d.amends.snapshot=$snap) & (Position("MM-C-12"; $d.snapshot)>0)
+	$tests.outgoingDestination:=($c.run("Dispatch"; $w.ID; "A"; {placeID: 3})#"")
 	$tests.dispatch:=($c.run("Dispatch"; $w.ID; "A"; Defaults("Dispatch"))="") & (ds.Work.get($w.ID).place.zone="Offsite")
 	$tests.receipt:=($c.run("Receive"; $w.ID; "A"; {})="")
 	$tests.returnCheck:=($c.run("Return"; $w.ID; "A"; {})#"")

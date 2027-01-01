@@ -4,16 +4,17 @@ from xml.etree.ElementTree import Element, SubElement as add, indent, tostring
 
 model = {
     "Place":"room cabinet shelf mount zone",
-    "Work":"accession title creator materials dimensions provenance rights handling place:Place lowRH:r highRH:r lowC:r highC:r held:b",
-    "Relocation":"work:Work origin:Place destination:Place actor stamp",
+    "Work":"accession title creator materials dimensions provenance rights handling place:Place lowRH:r highRH:r lowC:r highC:r held:b registeredAt:r",
+    "Relocation":"work:Work origin:Place destination:Place actor stamp movedAt:r",
     "Assessment":"work:Work severity:i observation actionNeeded attachment actor stamp examined:d",
     "Treatment":"work:Work baseline:Assessment steps supplies risk estimated:r actor stamp",
     "Intervention":"treatment:Treatment stage actor stamp notes supplies climate conditionRef:Assessment",
-    "Reading":"place:Place degrees:r humidity:r actor stamp",
+    "Reading":"place:Place degrees:r humidity:r actor stamp windowStart:r windowEnd:r",
     "Exposure":"reading:Reading work:Work limits",
     "Loan":"work:Work partner direction stage facility insurance:r courier packing home:Place",
     "LoanEvent":"loan:Loan stage actor stamp notes assessmentNo:i",
-    "Issue":"work:Work category edition:i stamp actor snapshot",
+    "Issue":"work:Work category edition:i stamp actor snapshot amends:Issue?",
+    "Officer":"displayName canRelease:b",
 }
 root=Element("base", name="ArchiveWorks", uuid="B"+"0"*31, collation_locale="en-gb")
 add(root,"schema",name="DEFAULT_SCHEMA")
@@ -30,6 +31,8 @@ for n,(table,fields) in enumerate(model.items(),1):
     layout[table]={"left":30+(n-1)%4*260,"top":30+(n-1)//4*390,"width":212,"height":344}
     for j,token in enumerate(("ID:i "+fields).split(),1):
         key,_,kind=token.partition(":")
+        optional=kind.endswith("?")
+        kind=kind.rstrip("?")
         attrs={"name":key,"uuid":uid("F",table,j),"id":str(j),"type":str(dict(i=4,r=6,b=1,d=8).get(kind,4 if kind in model else 14))}
         if j==1 or key=="accession":
             attrs.update(unique="true",not_null="true")
@@ -39,7 +42,7 @@ for n,(table,fields) in enumerate(model.items(),1):
                 attrs.update(type="10",limiting_length="80")
             indexes.append((table,j,key,True))
         if kind in model:
-            attrs.update(name=key+"ID",not_null="true")
+            attrs.update(name=key+"ID",not_null="false" if optional else "true")
             links.append((table,j,key,kind))
             indexes.append((table,j,key+"ID",False))
         add(node,"field",**attrs)
