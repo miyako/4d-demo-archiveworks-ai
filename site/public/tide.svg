@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 670">
+  <defs>
+    <linearGradient id="clay">
+      <stop stop-color="#884422"/><stop offset=".12" stop-color="#d48450"/><stop offset=".36" stop-color="#f5c58b"/><stop offset=".7" stop-color="#c16a42"/><stop offset="1" stop-color="#562e26"/>
+    </linearGradient>
+    <linearGradient id="celadon">
+      <stop stop-color="#163f45"/><stop offset=".18" stop-color="#699994"/><stop offset=".33" stop-color="#a8c6af"/><stop offset=".68" stop-color="#428384"/><stop offset="1" stop-color="#082f39"/>
+    </linearGradient>
+    <pattern id="wave" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M-24 24Q0-10 24 24Q48-10 72 24M-18 24Q0 0 18 24M30 24Q48 0 66 24M-12 24Q0 10 12 24M36 24Q48 10 60 24" fill="none" stroke="#f4e5bb" stroke-width="1.6"/>
+    </pattern>
+    <filter id="kiln"><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/></filter>
+    <clipPath id="form"><path d="M229 95Q256 154 206 173C46 226 60 416 175 535L205 571V594Q320 624 435 594V571L465 535C580 416 594 226 434 173Q384 154 411 95Z"/></clipPath>
+  </defs>
+  <circle cx="320" cy="330" r="285" fill="#e6b27a"/>
+  <g fill="none" stroke="#f8e4bd" stroke-width="1" opacity=".8">
+    <circle cx="320" cy="330" r="260"/><circle cx="320" cy="330" r="246"/><circle cx="320" cy="330" r="235"/>
+    <path d="M10 330H630M320 10V650M41 51L599 609M599 51L41 609" stroke-dasharray="3 6"/>
+  </g>
+  <ellipse cx="328" cy="604" rx="226" ry="23" opacity=".22" fill="#10292b"/>
+  <g clip-path="url(#form)">
+    <path fill="url(#clay)" d="M50 60H590V630H50Z"/>
+    <path fill="url(#celadon)" d="M40 70H600V473Q544 493 479 476C431 456 461 523 422 508Q398 486 368 501C292 527 243 467 207 510C185 527 190 467 142 476L40 483Z"/>
+    <path fill="url(#wave)" d="M60 270Q320 330 580 270V404Q320 465 60 404Z" opacity=".78"/>
+    <path d="M100 254Q320 305 540 254M95 262Q320 313 545 262M80 416Q320 471 560 416M90 424Q320 479 550 424M166 533Q320 571 474 533M190 568Q320 603 450 568" fill="none" stroke="#f4dfac" stroke-width="3"/>
+    <path d="M368 95L359 143L385 177L349 228L361 270L326 315L341 373L323 399M349 228L298 211L261 226L211 207M341 373L376 383L389 411L443 442" stroke="#f7ca70" stroke-width="5" fill="none"/>
+    <path filter="url(#kiln)" opacity=".32" d="M40 30H600V640H40Z"/>
+  </g>
+  <ellipse cx="320" cy="96" rx="96" ry="16" fill="#da955c"/>
+  <ellipse cx="320" cy="96" rx="84" ry="10" fill="#432a23"/>
+  <g stroke="#fff7dc" fill="none" stroke-width="2"><circle cx="350" cy="228" r="19"/><path d="M369 228H512L551 189H620"/><path d="M72 536H20V173H72M14 354H26"/></g>
+  <text x="553" y="177" font-family="monospace" font-size="17" fill="#fff7dc">01 / A</text>
+</svg>

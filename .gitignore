@@ -1,0 +1,15 @@
+Data/
+Libraries/
+Logs/
+DerivedData/
+userPreferences*/
+*.4DIndx
+*.4DD
+*.4DIndy
+*.journal
+*.4DSettings
+.DS_Store
+node_modules/
+dist/
+.astro/
+.probe/
