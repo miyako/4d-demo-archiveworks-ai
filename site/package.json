@@ -1,0 +1,8 @@
+{
+  "name": "archiveworks-exhibition",
+  "private": true,
+  "type": "module",
+  "scripts": {"build":"astro build","preview":"astro preview","dev":"astro dev","proof":"node proof.mjs"},
+  "dependencies": {"astro":"6.4.8"},
+  "devDependencies":{"playwright-core":"1.66.1"}
+}

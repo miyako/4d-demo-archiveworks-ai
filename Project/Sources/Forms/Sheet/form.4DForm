@@ -1,0 +1,76 @@
+{
+  "width": 540,
+  "height": 744,
+  "pages": [
+    null,
+    {
+      "objects": {
+        "brand": {
+          "type": "text",
+          "left": 26,
+          "top": 24,
+          "width": 490,
+          "height": 26,
+          "text": "MERIDIAN    /    MUSEUM                                         ARCHIVEWORKS     •     REGISTRY",
+          "fontSize": 11,
+          "stroke": "#1D393B",
+          "fontFamily": "Helvetica Neue"
+        },
+        "reportTitle": {
+          "type": "input",
+          "left": 26,
+          "top": 69,
+          "width": 484,
+          "height": 54,
+          "dataSource": "Form.reportTitle",
+          "enterable": false,
+          "fontSize": 26,
+          "borderStyle": "none",
+          "fill": "transparent",
+          "stroke": "#174744"
+        },
+        "ref": {
+          "type": "input",
+          "left": 26,
+          "top": 129,
+          "width": 480,
+          "height": 40,
+          "dataSource": "Form.ref",
+          "enterable": false,
+          "fontSize": 13,
+          "borderStyle": "none",
+          "fill": "transparent",
+          "stroke": "#965220"
+        },
+        "body": {
+          "type": "input",
+          "left": 26,
+          "top": 180,
+          "width": 486,
+          "height": 504,
+          "dataSource": "Form.body",
+          "enterable": false,
+          "fontSize": 12,
+          "borderStyle": "none",
+          "fill": "transparent",
+          "multiline": "yes",
+          "stroke": "#192D30"
+        },
+        "folio": {
+          "type": "input",
+          "left": 26,
+          "top": 693,
+          "width": 484,
+          "height": 35,
+          "dataSource": "Form.folio",
+          "enterable": false,
+          "fontSize": 11,
+          "borderStyle": "none",
+          "fill": "transparent",
+          "stroke": "#174744"
+        }
+      }
+    }
+  ],
+  "windowTitle": "ArchiveWorks   /   Meridian Museum"
+}
